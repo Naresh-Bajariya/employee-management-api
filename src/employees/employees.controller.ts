@@ -58,7 +58,7 @@ export class EmployeesController {
 
     // GET /employees/stats
     @Get('stats')
-    getStats() {
+    getStats():EmployeeStatistics {
         return this.employeesService.getStats();
     }
 

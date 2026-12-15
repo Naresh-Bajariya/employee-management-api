@@ -61,6 +61,8 @@ export class EmployeesService {
                 `${fieldName} must be a non-negative number`,
             );
         }
+
+        return salary;
     }
 
     // GET: All employees with optional search
@@ -81,11 +83,12 @@ export class EmployeesService {
             );
         }
 
-        if (min) {
+        // checking undefined becsue 0 is false 
+        if (min !== undefined) {
             filteredEmployees = filteredEmployees.filter(emp => emp.salary >= min)
         }
 
-        if (max) {
+        if (max!== undefined ) {
             filteredEmployees = filteredEmployees.filter(emp => emp.salary <= max)
         }
 
@@ -154,7 +157,7 @@ export class EmployeesService {
             name: dto.name,
             department: dto.department,
             salary: dto.salary,
-            isActive: dto.isActive,
+            isActive: dto.isActive ?? true,
         };
 
         this.employees.push(employee);
@@ -179,7 +182,7 @@ export class EmployeesService {
         }
 
         if (dto.isActive !== undefined) {
-            employee.isActive = dto.isActive;
+            employee.isActive = dto.isActive ?? true;
         }
 
         return employee;
