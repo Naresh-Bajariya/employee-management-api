@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { EmployeesService } from './employees.service';
 import { Employee, EmployeeStatistics } from './interfaces/employee.interface';
-import { CreateEmployeeDto } from './dto/create-employee.dto/create-employee.dto';
-import { UpdateEmployeeDto } from './dto/update-employee.dto/update-employee.dto';
+import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { UpdateEmployeeDto } from './dto/update-employee.dto';
 
 @Controller('employees')
 export class EmployeesController {
@@ -58,7 +58,7 @@ export class EmployeesController {
 
     // GET /employees/stats
     @Get('stats')
-    getStats():EmployeeStatistics {
+    getStats(): EmployeeStatistics {
         return this.employeesService.getStats();
     }
 

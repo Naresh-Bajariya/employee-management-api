@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { Employee } from './interfaces/employee.interface';
-import { CreateEmployeeDto } from './dto/create-employee.dto/create-employee.dto';
-import { UpdateEmployeeDto } from './dto/update-employee.dto/update-employee.dto';
+import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { UpdateEmployeeDto } from './dto/update-employee.dto';
 
 @Injectable()
 export class EmployeesService {
@@ -88,7 +88,7 @@ export class EmployeesService {
             filteredEmployees = filteredEmployees.filter(emp => emp.salary >= min)
         }
 
-        if (max!== undefined ) {
+        if (max !== undefined) {
             filteredEmployees = filteredEmployees.filter(emp => emp.salary <= max)
         }
 
@@ -190,7 +190,7 @@ export class EmployeesService {
 
     toggleStatus(id: number): Employee {
         const employee = this.findOne(id);
-        employee.isActive = !employee.isActive; 
+        employee.isActive = !employee.isActive;
 
         return employee;
 
