@@ -3,6 +3,7 @@ import { EmployeesService } from './employees.service';
 import { Employee, EmployeeStatistics } from './interfaces/employee.interface';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { FilterEmployeeDto } from './dto/filter-employee.dto.ts';
 
 @Controller('employees')
 export class EmployeesController {
@@ -15,21 +16,25 @@ export class EmployeesController {
 
     // GET /employees?search=naresh
     @Get()
-    findAll(
-        @Query('search') search?: string,
-        @Query('department') department?: string,
-        @Query('isActive') isActive?: string,
-        @Query('minSalary') minSalary?: string,
-        @Query('maxSalary') maxSalary?: string,
-    ): Employee[] {
-        return this.employeesService.findAll(
-            search,
-            department,
-            isActive,
-            minSalary,
-            maxSalary,
-        );
+    findAll(@Query() filters: FilterEmployeeDto) {
+        return this.employeesService.findAll(filters);
     }
+
+    // findAll(
+    //     @Query('search') search?: string,
+    //     @Query('department') department?: string,
+    //     @Query('isActive') isActive?: string,
+    //     @Query('minSalary') minSalary?: string,
+    //     @Query('maxSalary') maxSalary?: string,
+    // ): Employee[] {
+    //     return this.employeesService.findAllV1(
+    //         search,
+    //         department,
+    //         isActive,
+    //         minSalary,
+    //         maxSalary,
+    //     );
+    // }
 
     // Preserve Day 2 listing endpoint
     @Get('all')

@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotAcceptableException, NotFoundException } from '@nestjs/common';
 
 import { Employee } from './interfaces/employee.interface';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { FilterEmployeeDto } from './dto/filter-employee.dto.ts';
 
 @Injectable()
 export class EmployeesService {
@@ -25,7 +26,7 @@ export class EmployeesService {
         {
             id: 3,
             name: 'Amit',
-            department: 'Finance',
+            department: 'FINANCE',
             salary: 45000,
             isActive: false,
         },
@@ -65,8 +66,8 @@ export class EmployeesService {
         return salary;
     }
 
-    // GET: All employees with optional search
-    findAll(search?: string, department?: string, isActive?: string, minSalary?: string, maxSalary?: string): Employee[] {
+    // GET: All employees with optional search without filter dto use
+    findAllV1(search?: string, department?: string, isActive?: string, minSalary?: string, maxSalary?: string): Employee[] {
 
         let filteredEmployees = this.employees;
         // Convert and validate salary parameters
@@ -135,6 +136,71 @@ export class EmployeesService {
         return filteredEmployees;
     }
 
+    findAll(filters: FilterEmployeeDto = {}): Employee[] {
+        const {
+            search,
+            department,
+            isActive,
+            minSalary,
+            maxSalary,
+        } = filters;
+
+        // Validate relationship between two fields
+        if (
+            minSalary !== undefined &&
+            maxSalary !== undefined &&
+            minSalary > maxSalary
+        ) {
+            throw new BadRequestException(
+                'minSalary cannot be greater than maxSalary',
+            );
+        }
+
+        let result = [...this.employees];
+
+        // Search by employee name
+        if (search !== undefined) {
+            result = result.filter((employee) =>
+                employee.name
+                    .toLowerCase()
+                    .includes(search.toLowerCase()),
+            );
+        }
+
+        // Filter by department
+        if (department !== undefined) {
+            result = result.filter(
+                (employee) =>
+                    employee.department.toLowerCase() ===
+                    department.toLowerCase(),
+            );
+        }
+
+        // Check undefined instead of truthy/falsy
+        if (isActive !== undefined) {
+            result = result.filter(
+                (employee) => employee.isActive === isActive,
+            );
+        }
+
+        // Inclusive minimum salary
+        if (minSalary !== undefined) {
+            result = result.filter(
+                (employee) => employee.salary >= minSalary,
+            );
+        }
+
+        // Inclusive maximum salary
+        if (maxSalary !== undefined) {
+            result = result.filter(
+                (employee) => employee.salary <= maxSalary,
+            );
+        }
+
+        return result;
+    }
+
+
     // GET: Single employee
     findOne(id: number): Employee {
         const employee = this.employees.find(
@@ -152,13 +218,21 @@ export class EmployeesService {
 
     // POST: Create employee
     create(dto: CreateEmployeeDto): Employee {
+
+        const uniqueEmail = this.employees.some(emp => emp?.email === dto?.email);
+        if (uniqueEmail) {
+            throw new ConflictException(
+                `Employeeemail ${dto.email} already exists found`,
+            )
+        }
+
         const employee: Employee = {
+            ...dto,
             id: this.nextId++,
-            name: dto.name,
-            department: dto.department,
-            salary: dto.salary,
             isActive: dto.isActive ?? true,
         };
+
+        
 
         this.employees.push(employee);
 
@@ -167,23 +241,53 @@ export class EmployeesService {
 
     // PATCH: Update employee
     update(id: number, dto: UpdateEmployeeDto): Employee {
+
+        if (Object.values(dto).every(
+            value => value === undefined
+        )) {
+            throw new BadRequestException(
+                'At least one field is required for update',
+            );
+        }
         const employee = this.findOne(id);
+        if (dto.email !== undefined) {
+            const emailExists = this.employees.some(
+                emp =>
+                    emp.email === dto.email &&
+                    emp.id !== id
+            );
 
-        if (dto.name !== undefined) {
-            employee.name = dto.name;
+            if (emailExists) {
+                throw new ConflictException(
+                    `Employee with email ${dto.email} already exists`,
+                );
+            }
         }
 
-        if (dto.department !== undefined) {
-            employee.department = dto.department;
-        }
+        // if (dto.name !== undefined) {
+        //     employee.name = dto.name;
+        // }
 
-        if (dto.salary !== undefined) {
-            employee.salary = dto.salary;
-        }
+        // if (dto.department !== undefined) {
+        //     employee.department = dto.department;
+        // }
 
-        if (dto.isActive !== undefined) {
-            employee.isActive = dto.isActive ?? true;
-        }
+        // if (dto.salary !== undefined) {
+        //     employee.salary = dto.salary;
+        // }
+
+        // if (dto.isActive !== undefined) {
+        //     employee.isActive = dto.isActive ?? true;
+        // }
+
+        // Object.assign(employee, dto);
+        const changes = Object.fromEntries(
+            Object.entries(dto).filter(
+                ([key, value]) => value !== undefined
+            )
+        );
+
+        Object.assign(employee, changes);
 
         return employee;
     }
