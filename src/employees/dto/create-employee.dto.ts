@@ -16,13 +16,11 @@ import {
     Min,
     IsBoolean,
     IsEmail,
-    IsOptional,
     IsIn,
     Max,
     Matches,
     ValidateIf,
 } from 'class-validator';
-import { emit } from 'process';
 import { Department } from '../interfaces/employee.interface';
 
 export class CreateEmployeeDto {
